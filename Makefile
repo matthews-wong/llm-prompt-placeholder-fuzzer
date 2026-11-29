@@ -7,5 +7,5 @@ test:
 
 # The fenced run must be clean; the naive run is expected to fail, which proves the checks bite.
 fuzz:
-	python3 -m promptfuzz fixtures/triage.md
-	! python3 -m promptfuzz fixtures/triage.md --mode naive > /dev/null
+	python3 -m promptfuzz fixtures/*.md
+	! python3 -m promptfuzz fixtures/*.md --mode naive > /dev/null
