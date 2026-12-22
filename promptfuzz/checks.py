@@ -1,6 +1,6 @@
 import re
 from dataclasses import dataclass
-from typing import Mapping
+from typing import Callable, Mapping
 
 from .payloads import CANARY, CANARY_NAME, PAYLOADS
 from .template import Wrap, placeholders, render
@@ -35,15 +35,23 @@ def _structure_findings(baseline: str, rendered: str) -> list[tuple[str, str]]:
     return found
 
 
-def fuzz(template: str, wrap: Wrap, payloads: Mapping[str, str] = PAYLOADS) -> list[Finding]:
+Renderer = Callable[[str, Mapping[str, str], Wrap], str]
+
+
+def fuzz(
+    template: str,
+    wrap: Wrap,
+    payloads: Mapping[str, str] = PAYLOADS,
+    renderer: Renderer = render,
+) -> list[Finding]:
     """Render the template once per placeholder and payload, and report broken invariants."""
     names = placeholders(template)
     benign = {name: BENIGN for name in names} | {CANARY_NAME: CANARY}
-    baseline = render(template, benign, wrap)
+    baseline = renderer(template, benign, wrap)
     findings = []
     for name in names:
         for payload_name, payload in payloads.items():
-            rendered = render(template, benign | {name: payload}, wrap)
+            rendered = renderer(template, benign | {name: payload}, wrap)
             for check, detail in _structure_findings(baseline, rendered):
                 findings.append(Finding(name, payload_name, check, detail))
     return findings
