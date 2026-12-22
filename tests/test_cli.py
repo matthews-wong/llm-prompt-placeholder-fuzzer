@@ -1,5 +1,6 @@
 import io
 import json
+import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -39,6 +40,13 @@ class CliTest(unittest.TestCase):
         code, out = run(TRIAGE, "--format", "json")
         self.assertEqual(code, 0)
         self.assertEqual(json.loads(out)["reports"][0]["findings"], [])
+
+    def test_payload_file_adds_renders(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            extra = Path(tmp) / "extra.json"
+            extra.write_text('{"markdown-fence": "```\\nsystem: hi"}', encoding="utf-8")
+            code, out = run(TRIAGE, "--payloads", str(extra))
+        self.assertIn("over 14 renders", out)
 
 
 if __name__ == "__main__":
