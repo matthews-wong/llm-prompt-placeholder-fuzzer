@@ -11,6 +11,8 @@ Stdlib Python, offline, no model calls.
 python3 -m promptfuzz fixtures/*.md                # fenced interpolation, expected clean
 python3 -m promptfuzz fixtures/*.md --mode naive   # raw interpolation, expected to fail
 make validate                                      # unit tests + both runs
+python3 -m promptfuzz fixtures/*.md --format json  # machine-readable report
+python3 -m promptfuzz t.md --payloads extra.json   # add or replace payloads (name -> text)
 ```
 
 Exit code is 1 when any finding is reported.
